@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entity Matching & Data Enrichment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.css">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 shadow-xl">
+        <div class="max-w-7xl mx-auto px-6 py-8">
+            <div class="flex items-center gap-4">
+                <div class="bg-white/20 backdrop-blur-sm p-3 rounded-2xl">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-white mb-1">Entity Matching & Data Enrichment</h1>
+                    <p class="text-blue-100">Data Matching & Quality Performance Dashboard</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-8">
+        <!-- File Upload Section -->
+        <div class="bg-white rounded-2xl shadow-lg p-8 mb-8 border border-gray-100">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="bg-blue-100 p-2 rounded-lg">
+                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800">Data Upload</h2>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="group">
+                    <label class="block text-sm font-semibold text-gray-700 mb-3">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Matched Data (matched.csv)
+                        </div>
+                    </label>
+                    <input
+                        type="file"
+                        id="matchedFile"
+                        accept=".csv"
+                        class="block w-full text-sm text-gray-600 
+                            file:mr-4 file:py-3 file:px-6 
+                            file:rounded-xl file:border-0 
+                            file:text-sm file:font-semibold 
+                            file:bg-gradient-to-r file:from-blue-500 file:to-blue-600
+                            file:text-white 
+                            hover:file:from-blue-600 hover:file:to-blue-700
+                            file:cursor-pointer file:transition-all file:duration-200
+                            file:shadow-md hover:file:shadow-lg
+                            cursor-pointer border-2 border-dashed border-gray-300 rounded-xl p-4
+                            hover:border-blue-400 transition-colors"
+                    />
+                    <div id="matchedStatus" class="mt-3 hidden p-3 bg-green-50 border border-green-200 rounded-lg">
+                        <p class="text-sm text-green-700 flex items-center gap-2 font-medium">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span id="matchedCount">0</span> records loaded successfully
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="group">
+                    <label class="block text-sm font-semibold text-gray-700 mb-3">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Tracing Data (tracing.csv)
+                        </div>
+                    </label>
+                    <input
+                        type="file"
+                        id="tracingFile"
+                        accept=".csv"
+                        class="block w-full text-sm text-gray-600 
+                            file:mr-4 file:py-3 file:px-6 
+                            file:rounded-xl file:border-0 
+                            file:text-sm file:font-semibold 
+                            file:bg-gradient-to-r file:from-green-500 file:to-emerald-600
+                            file:text-white 
+                            hover:file:from-green-600 hover:file:to-emerald-700
+                            file:cursor-pointer file:transition-all file:duration-200
+                            file:shadow-md hover:file:shadow-lg
+                            cursor-pointer border-2 border-dashed border-gray-300 rounded-xl p-4
+                            hover:border-green-400 transition-colors"
+                    />
+                    <div id="tracingStatus" class="mt-3 hidden p-3 bg-green-50 border border-green-200 rounded-lg">
+                        <p class="text-sm text-green-700 flex items-center gap-2 font-medium">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span id="tracingCount">0</span> records loaded successfully
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Container -->
+        <div id="contentContainer">
+            <div class="text-center py-20 bg-white rounded-2xl border-2 border-dashed border-gray-300">
+                <div class="bg-gray-100 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-700 mb-2">No Data Loaded</h3>
+                <p class="text-gray-500">Upload matched.csv to start analyzing your data</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let matchedData = [];
+        let tracingData = [];
+        let activeTab = 'overview';
+        let charts = {};
+
+        function parseCSV(text) {
+            const lines = text.trim().split('\n');
+            if (lines.length === 0) return [];
+            
+            const headers = lines[0].split(',').map(h => h.trim());
+            
+            return lines.slice(1).map(line => {
+                const values = line.split(',').map(v => v?.trim() || '');
+                return headers.reduce((obj, header, i) => {
+                    obj[header] = values[i] || '';
+                    return obj;
+                }, {});
+            }).filter(row => Object.values(row).some(v => v !== ''));
+        }
+
+        function calculateAnalytics() {
+            if (matchedData.length === 0) return null;
+
+            const perfectMatches = matchedData.filter(d => parseFloat(d.score || 0) === 1.0).length;
+            const avgScore = matchedData.reduce((sum, d) => sum + parseFloat(d.score || 0), 0) / matchedData.length;
+            const avgJaccard = matchedData.reduce((sum, d) => sum + parseFloat(d.jaccardDist || 0), 0) / matchedData.length;
+
+            const fieldMismatches = {
+                registration_number: matchedData.filter(d => (d.registration_number_source_a || '') !== (d.registration_number_source_b || '')).length,
+                abbreviation: matchedData.filter(d => (d.abbreviation_source_a || '') !== (d.abbreviation_source_b || '')).length,
+                ice: matchedData.filter(d => (d.ice_source_a || '') !== (d.ice_source_b || '')).length,
+                rs: matchedData.filter(d => (d.rs_source_a || '') !== (d.rs_source_b || '')).length,
+            };
+
+            const scoreRanges = {
+                'Perfect (1.0)': matchedData.filter(d => parseFloat(d.score || 0) === 1.0).length,
+                'High (0.9-0.99)': matchedData.filter(d => parseFloat(d.score || 0) >= 0.9 && parseFloat(d.score || 0) < 1.0).length,
+                'Medium (0.8-0.89)': matchedData.filter(d => parseFloat(d.score || 0) >= 0.8 && parseFloat(d.score || 0) < 0.9).length,
+                'Low (<0.8)': matchedData.filter(d => parseFloat(d.score || 0) < 0.8).length,
+            };
+
+            return {
+                totalMatches: matchedData.length,
+                perfectMatches,
+                matchRate: ((perfectMatches / matchedData.length) * 100).toFixed(1),
+                avgScore: avgScore.toFixed(3),
+                avgJaccard: avgJaccard.toFixed(3),
+                fieldMismatches,
+                scoreRanges
+            };
+        }
+
+        function calculateTracingAnalytics() {
+            if (tracingData.length === 0) return null;
+
+            const avgAttempts = tracingData.reduce((sum, d) => sum + parseInt(d.attempts_count || 0), 0) / tracingData.length;
+            const maxAttempts = Math.max(...tracingData.map(d => parseInt(d.attempts_count || 0)));
+            
+            return {
+                totalPairs: tracingData.length,
+                avgAttempts: avgAttempts.toFixed(1),
+                maxAttempts
+            };
+        }
+
+        function renderDashboard() {
+            const analytics = calculateAnalytics();
+            if (!analytics) return;
+
+            const container = document.getElementById('contentContainer');
+            container.innerHTML = `
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl shadow-lg p-6 text-white transform hover:scale-105 transition-transform duration-200">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="bg-white/20 backdrop-blur-sm p-3 rounded-xl">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                                </svg>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-blue-100 text-sm font-medium mb-1">Total Matches</p>
+                                <p class="text-4xl font-bold">${analytics.totalMatches}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl shadow-lg p-6 text-white transform hover:scale-105 transition-transform duration-200">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="bg-white/20 backdrop-blur-sm p-3 rounded-xl">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-green-100 text-sm font-medium mb-1">Perfect Matches</p>
+                                <p class="text-4xl font-bold">${analytics.perfectMatches}</p>
+                                <p class="text-sm text-green-100 mt-1">${analytics.matchRate}% accuracy</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl shadow-lg p-6 text-white transform hover:scale-105 transition-transform duration-200">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="bg-white/20 backdrop-blur-sm p-3 rounded-xl">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                </svg>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-purple-100 text-sm font-medium mb-1">Average Score</p>
+                                <p class="text-4xl font-bold">${analytics.avgScore}</p>
+                                <p class="text-sm text-purple-100 mt-1">Match quality</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl shadow-lg p-6 text-white transform hover:scale-105 transition-transform duration-200">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="bg-white/20 backdrop-blur-sm p-3 rounded-xl">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                </svg>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-orange-100 text-sm font-medium mb-1">Jaccard Distance</p>
+                                <p class="text-4xl font-bold">${analytics.avgJaccard}</p>
+                                <p class="text-sm text-orange-100 mt-1">Avg distance</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs Section -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
+                    <div class="border-b border-gray-200 bg-gray-50/50">
+                        <nav class="flex space-x-1 px-6" aria-label="Tabs">
+                            <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn flex items-center gap-2 py-4 px-6 border-b-2 font-semibold text-sm transition-all duration-200 border-blue-500 text-blue-600 bg-white">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                                Overview
+                            </button>
+                            <button onclick="switchTab('quality')" id="tab-quality" class="tab-btn flex items-center gap-2 py-4 px-6 border-b-2 font-semibold text-sm transition-all duration-200 border-transparent text-gray-500 hover:text-gray-700 hover:bg-white/50">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Data Quality
+                            </button>
+                            <button onclick="switchTab('tracing')" id="tab-tracing" class="tab-btn flex items-center gap-2 py-4 px-6 border-b-2 font-semibold text-sm transition-all duration-200 border-transparent text-gray-500 hover:text-gray-700 hover:bg-white/50">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Tracing
+                            </button>
+                        </nav>
+                    </div>
+
+                    <div class="p-8">
+                        <div id="tab-content-overview" class="tab-content">
+                            <div class="grid lg:grid-cols-2 gap-8">
+                                <div class="bg-gradient-to-br from-gray-50 to-blue-50 rounded-xl p-6 border border-gray-200">
+                                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                                        <div class="w-1 h-6 bg-blue-500 rounded-full"></div>
+                                        Match Score Distribution
+                                    </h3>
+                                    <canvas id="scoreChart" height="320"></canvas>
+                                </div>
+
+                                <div class="bg-gradient-to-br from-gray-50 to-green-50 rounded-xl p-6 border border-gray-200">
+                                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                                        <div class="w-1 h-6 bg-green-500 rounded-full"></div>
+                                        Field-Level Match Analysis
+                                    </h3>
+                                    <canvas id="fieldChart" height="320"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="tab-content-quality" class="tab-content hidden">
+                            <div class="bg-gradient-to-br from-gray-50 to-purple-50 rounded-xl p-6 border border-gray-200">
+                                <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                                    <div class="w-1 h-6 bg-purple-500 rounded-full"></div>
+                                    Data Quality Metrics
+                                </h3>
+                                <div class="overflow-hidden rounded-lg border border-gray-200">
+                                    <table class="min-w-full divide-y divide-gray-200">
+                                        <thead class="bg-gradient-to-r from-gray-50 to-gray-100">
+                                            <tr>
+                                                <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Field</th>
+                                                <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Exact Matches</th>
+                                                <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Mismatches</th>
+                                                <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Match Rate</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white divide-y divide-gray-200" id="qualityTableBody">
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="tab-content-tracing" class="tab-content hidden">
+                            <div id="tracingContent"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            renderCharts(analytics);
+            renderQualityTable(analytics);
+            renderTracingTab();
+        }
+
+        function renderCharts(analytics) {
+            // Destroy existing charts
+            Object.values(charts).forEach(chart => chart.destroy());
+            charts = {};
+
+            // Score Distribution Pie Chart
+            const scoreCtx = document.getElementById('scoreChart').getContext('2d');
+            charts.score = new Chart(scoreCtx, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(analytics.scoreRanges),
+                    datasets: [{
+                        data: Object.values(analytics.scoreRanges),
+                        backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Field Mismatch Bar Chart
+            const fieldCtx = document.getElementById('fieldChart').getContext('2d');
+            const fieldData = Object.entries(analytics.fieldMismatches).map(([field, mismatches]) => ({
+                field: field.toUpperCase(),
+                matches: matchedData.length - mismatches,
+                mismatches
+            }));
+
+            charts.field = new Chart(fieldCtx, {
+                type: 'bar',
+                data: {
+                    labels: fieldData.map(d => d.field),
+                    datasets: [
+                        {
+                            label: 'Exact Matches',
+                            data: fieldData.map(d => d.matches),
+                            backgroundColor: '#10b981'
+                        },
+                        {
+                            label: 'Mismatches',
+                            data: fieldData.map(d => d.mismatches),
+                            backgroundColor: '#ef4444'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { stacked: true },
+                        y: { stacked: true }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderQualityTable(analytics) {
+            const tbody = document.getElementById('qualityTableBody');
+            tbody.innerHTML = Object.entries(analytics.fieldMismatches).map(([field, mismatches]) => {
+                const matches = matchedData.length - mismatches;
+                const rate = ((matches / matchedData.length) * 100).toFixed(1);
+                return `
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="text-sm font-bold text-gray-900 bg-gray-100 px-3 py-1 rounded-full">
+                                ${field.toUpperCase()}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="text-sm font-semibold text-green-600 bg-green-50 px-3 py-1 rounded-full">
+                                ${matches}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="text-sm font-semibold text-red-600 bg-red-50 px-3 py-1 rounded-full">
+                                ${mismatches}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center gap-3">
+                                <div class="flex-1 bg-gray-200 rounded-full h-3 overflow-hidden">
+                                    <div class="bg-gradient-to-r from-green-400 to-green-600 h-3 rounded-full transition-all duration-500" style="width: ${rate}%"></div>
+                                </div>
+                                <span class="text-sm font-bold text-gray-700 min-w-[3rem]">${rate}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderTracingTab() {
+            const tracingAnalytics = calculateTracingAnalytics();
+            const tracingContent = document.getElementById('tracingContent');
+
+            if (!tracingAnalytics) {
+                tracingContent.innerHTML = `
+                    <div class="text-center py-16 bg-gradient-to-br from-gray-50 to-blue-50 rounded-xl border border-gray-200">
+                        <div class="bg-blue-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-10 h-10 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <p class="text-gray-600 text-lg font-medium">No tracing data loaded</p>
+                        <p class="text-gray-500 text-sm mt-2">Upload a tracing CSV file to see analytics</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Calculate attempts distribution
+            const distribution = {};
+            tracingData.forEach(d => {
+                const attempts = d.attempts_count || '0';
+                distribution[attempts] = (distribution[attempts] || 0) + 1;
+            });
+            const attemptsData = Object.entries(distribution).map(([attempts, count]) => ({
+                attempts: `${attempts} attempt${attempts > 1 ? 's' : ''}`,
+                count
+            }));
+
+            tracingContent.innerHTML = `
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-6 border border-blue-200">
+                        <p class="text-sm text-blue-700 font-semibold mb-2">Total Pairs</p>
+                        <p class="text-4xl font-bold text-blue-900">${tracingAnalytics.totalPairs}</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-6 border border-green-200">
+                        <p class="text-sm text-green-700 font-semibold mb-2">Avg Attempts</p>
+                        <p class="text-4xl font-bold text-green-900">${tracingAnalytics.avgAttempts}</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-6 border border-orange-200">
+                        <p class="text-sm text-orange-700 font-semibold mb-2">Max Attempts</p>
+                        <p class="text-4xl font-bold text-orange-900">${tracingAnalytics.maxAttempts}</p>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <div class="bg-gradient-to-br from-gray-50 to-indigo-50 rounded-xl p-6 border border-gray-200">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                            <div class="w-1 h-6 bg-indigo-500 rounded-full"></div>
+                            Attempts Distribution
+                        </h3>
+                        <canvas id="attemptsChart" height="320"></canvas>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-gray-50 to-purple-50 rounded-xl p-6 border border-gray-200">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                            <div class="w-1 h-6 bg-purple-500 rounded-full"></div>
+                            Attempts vs Similarity Score
+                        </h3>
+                        <canvas id="scatterChart" height="320"></canvas>
+                    </div>
+                </div>
+            `;
+
+            // Attempts Distribution Chart
+            const attemptsCtx = document.getElementById('attemptsChart').getContext('2d');
+            charts.attempts = new Chart(attemptsCtx, {
+                type: 'bar',
+                data: {
+                    labels: attemptsData.map(d => d.attempts),
+                    datasets: [{
+                        label: 'Number of Pairs',
+                        data: attemptsData.map(d => d.count),
+                        backgroundColor: '#6366f1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Scatter Chart
+            const scatterData = tracingData.map(d => ({
+                x: parseInt(d.attempts_count || 0),
+                y: parseFloat(d.similarity_score || 0)
+            }));
+
+            const scatterCtx = document.getElementById('scatterChart').getContext('2d');
+            charts.scatter = new Chart(scatterCtx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Attempts vs Score',
+                        data: scatterData,
+                        backgroundColor: '#8b5cf6'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1,
+                            title: {
+                                display: true,
+                                text: 'Similarity Score'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Attempts'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'text-blue-600', 'bg-white');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+            document.getElementById(`tab-${tab}`).classList.remove('border-transparent', 'text-gray-500');
+            document.getElementById(`tab-${tab}`).classList.add('border-blue-500', 'text-blue-600', 'bg-white');
+            
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.getElementById(`tab-content-${tab}`).classList.remove('hidden');
+
+            // Render tracing charts if switching to tracing tab
+            if (tab === 'tracing') {
+                renderTracingTab();
+            }
+        }
+
+        // File upload handlers
+        document.getElementById('matchedFile').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const text = event.target.result;
+                        matchedData = parseCSV(text);
+                        document.getElementById('matchedStatus').classList.remove('hidden');
+                        document.getElementById('matchedCount').textContent = matchedData.length;
+                        renderDashboard();
+                    } catch (error) {
+                        console.error('Error reading matched file:', error);
+                        alert('Error reading matched file. Please check the file format.');
+                    }
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        document.getElementById('tracingFile').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const text = event.target.result;
+                        tracingData = parseCSV(text);
+                        document.getElementById('tracingStatus').classList.remove('hidden');
+                        document.getElementById('tracingCount').textContent = tracingData.length;
+                        if (matchedData.length > 0) {
+                            renderTracingTab();
+                        }
+                    } catch (error) {
+                        console.error('Error reading tracing file:', error);
+                        alert('Error reading tracing file. Please check the file format.');
+                    }
+                };
+                reader.readAsText(file);
+            }
+        });
+    </script>
+</html>

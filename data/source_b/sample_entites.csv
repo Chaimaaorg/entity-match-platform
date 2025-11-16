@@ -1,0 +1,4 @@
+entity_id,name,tax_id,registration_number,activity,legal_form
+SB001,Acme Corp,TX123456789,REG001NY,Manufacturing,Corporation
+SB002,Beta Tech,TX234567890,REG002CA,Software Development,LLC
+SB003,Gamma Ind.,TX345678901,REG003TX,Industrial Equipment,Corporation

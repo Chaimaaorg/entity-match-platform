@@ -1,0 +1,4 @@
+entity_id,name,tax_id,registration_number,city,abbreviation
+SA001,Acme Corporation,TX123456789,REG001NY,New York,ACME
+SA002,Beta Technologies LLC,TX234567890,REG002CA,Los Angeles,BETA
+SA003,Gamma Industries,TX345678901,REG003TX,Houston,GAMMA

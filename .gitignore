@@ -1,0 +1,97 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# Airflow
+airflow/logs/
+airflow/airflow.db
+airflow/airflow.cfg
+airflow/webserver_config.py
+airflow/unittests.cfg
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Data files (exclude real data from repo)
+data/source_a/*.csv
+data/source_b/*.csv
+data/processed/*.csv
+data/processed/*.parquet
+data/matched/*.csv
+storage/raw/*.csv
+storage/processed/*.csv
+storage/processed/*.parquet
+storage/matched/*.csv
+
+# Keep directory structure
+!data/source_a/.gitkeep
+!data/source_b/.gitkeep
+!data/processed/.gitkeep
+!data/matched/.gitkeep
+
+# Sample data (include examples)
+!data/source_a/sample_*.csv
+!data/source_b/sample_*.csv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment
+.env
+.env.local
+*.secret
+
+# Logs
+*.log
+logs/
+*.log.*
+
+# Test coverage
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# Docker
+.dockerignore
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Credentials (IMPORTANT!)
+config/credentials.ini
+config/secrets.ini
+*.pem
+*.key
